@@ -1118,6 +1118,10 @@ class Scripted {
 								 * @return The type with parameters resolved.
 								 */
 								function mapGeneric(t:ComplexType) {
+									if (t == null) {
+										cantInfer = true;
+										return macro : Dynamic;
+									}
 									switch (t) {
 										case TPath(p):
 											var short:String = p.name.substr(p.name.lastIndexOf('.') + 1);
