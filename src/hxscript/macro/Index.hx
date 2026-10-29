@@ -156,7 +156,7 @@ class Index {
 			 * @param type The type to record.
 			 * @return Its entry.
 			 */
-			function getTypeInfo(type:haxe.macro.ModuleType) {
+            function getTypeInfo(type:haxe.macro.Type.ModuleType) {
 				/**
 				 * Builds or updates a single type entry.
 				 *

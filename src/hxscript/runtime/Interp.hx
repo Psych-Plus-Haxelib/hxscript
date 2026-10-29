@@ -2412,7 +2412,7 @@ class Interp {
 
 				case EFor(n, it, e):
 					ranComprehension = true;
-					forLoop(n, it, forExpr.bind(e));
+					forLoop(n, it, () -> forExpr(e));
 
 					Interp.void;
 
@@ -2425,7 +2425,7 @@ class Interp {
 							return;
 						}
 
-						forKeyValueLoop(vk, vv, it, forExpr.bind(e));
+						forKeyValueLoop(vk, vv, it, () -> forExpr(e));
 					});
 
 					Interp.void;
@@ -2940,7 +2940,7 @@ class Interp {
 				doWhileLoop(econd, e);
 				return null;
 			case EFor(v, it, e):
-				forLoop(v, it, expr.bind(e));
+				forLoop(v, it, () -> expr(e));
 				return null;
 			case EForGen(it, e):
 				ExprTools.getKeyIterator(it, function(vk, vv, it) {
@@ -2949,7 +2949,7 @@ class Interp {
 						error(ECustom("Invalid for expression"));
 						return;
 					}
-					forKeyValueLoop(vk, vv, it, expr.bind(e));
+					forKeyValueLoop(vk, vv, it, () -> expr(e));
 				});
 				return null;
 			case EBreak:
@@ -3620,7 +3620,7 @@ class Interp {
 	function doWhileLoop(econd, e) {
 		var old = declaredNames.length;
 		do {
-			if (!loopRun(expr.bind(e)))
+			if (!loopRun(() -> expr(e)))
 				break;
 		} while (expr(econd) == true);
 		restore(old);
@@ -3635,7 +3635,7 @@ class Interp {
 	function whileLoop(econd, e) {
 		var old = declaredNames.length;
 		while (expr(econd) == true) {
-			if (!loopRun(expr.bind(e)))
+			if (!loopRun(() -> expr(e)))
 				break;
 		}
 		restore(old);

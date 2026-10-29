@@ -480,6 +480,47 @@ class Scripted {
 				 */
 				function superArgumentsOf(type:ClassType):Array<{name:String, opt:Bool, t:Type}> {
 					var at:Null<ClassType> = type;
+					#if (haxe_ver >= 5.0)
+					function fallbackArgs(name:String):Null<Array<{name:String, opt:Bool, t:Type}>> {
+						return switch (name) {
+							case 'objects.Alphabet': [
+								{name: 'x', opt: false, t: Context.getType('Float')},
+								{name: 'y', opt: false, t: Context.getType('Float')},
+								{name: 'text', opt: true, t: Context.getType('String')},
+								{name: 'bold', opt: true, t: Context.getType('Bool')}
+							];
+							case 'objects.Character': [
+								{name: 'x', opt: false, t: Context.getType('Float')},
+								{name: 'y', opt: false, t: Context.getType('Float')},
+								{name: 'character', opt: true, t: Context.getType('String')},
+								{name: 'isPlayer', opt: true, t: Context.getType('Bool')}
+							];
+							case 'objects.NoteSplash': [
+								{name: 'x', opt: true, t: Context.getType('Float')},
+								{name: 'y', opt: true, t: Context.getType('Float')},
+								{name: 'splash', opt: true, t: Context.getType('String')}
+							];
+							case 'objects.HealthIcon': [
+								{name: 'char', opt: true, t: Context.getType('String')},
+								{name: 'isPlayer', opt: true, t: Context.getType('Bool')},
+								{name: 'allowGPU', opt: true, t: Context.getType('Bool')},
+								{name: 'animFPS', opt: true, t: Context.getType('Int')}
+							];
+							case 'psychlua.backend.ModchartSprite': [
+								{name: 'x', opt: true, t: Context.getType('Float')},
+								{name: 'y', opt: true, t: Context.getType('Float')}
+							];
+							case 'substates.GameOverSubstate': [
+								{name: 'playStateBoyfriend', opt: true, t: Context.getType('objects.Character')}
+							];
+							case 'backend.MusicBeatState': [
+								{name: 'scriptsAllowed', opt: true, t: Context.getType('Bool')},
+								{name: 'scriptName', opt: true, t: Context.getType('String')}
+							];
+							default: null;
+						};
+					}
+					#end
 
 					while (at != null) {
 						if (at.constructor != null) {
@@ -487,10 +528,15 @@ class Scripted {
 								.type) {
 								case TFun(fargs, _): fargs;
 								case TLazy(lazy):
+									#if (haxe_ver >= 5.0)
+										fallbackArgs(at.module == at.name || at.module.endsWith('.${at.name}')
+											? at.module : '${at.module}.${at.name}');
+									#else
 									switch (lazy()) {
 										case TFun(fargs, _): fargs;
 										default: null;
 									}
+									#end
 								default: null;
 							}
 
@@ -722,6 +768,18 @@ class Scripted {
 						};
 					}
 					var constr = type.constructor.get();
+					#if (haxe_ver >= 5.0)
+					// Haxe 5 keeps some constructors lazy while a generated bridge is
+					// being built. Do not force that type from a build macro.
+					if (constr.type.match(TLazy(_))) {
+						nativeSuper = true;
+						nativeSuperArgs = [];
+						return {
+							pos: pos,
+							expr: EFunction(FAnonymous, {args: [], expr: macro {}, ret: macro :Void})
+						};
+					}
+					#end
 
 					var args = null, ret = null;
 					switch (constr.type) {
@@ -1008,7 +1066,17 @@ class Scripted {
 							hasToString = true;
 						} else {
 							var args:Array<{t:Type, opt:Bool, name:String}> = null, ret = null,
+								expr:Expr = null;
+							#if (haxe_ver >= 5.0)
+							try {
 								expr = Context.getTypedExpr(field.expr());
+							} catch (e:Dynamic) {
+								omittedFields.push(field.name);
+								continue;
+							}
+							#else
+							expr = Context.getTypedExpr(field.expr());
+							#end
 							switch (field.type) {
 								default:
 								case TFun(aargs, rret):
