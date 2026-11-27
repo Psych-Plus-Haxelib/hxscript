@@ -1278,6 +1278,7 @@ class Scripted {
 									pos: pos,
 									access: access,
 									name: f,
+									meta: [for (entry in field.meta.get()) if (entry.name == ":deprecated") entry],
 									kind: FFun({
 										args: args,
 										expr: expr,
