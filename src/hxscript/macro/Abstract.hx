@@ -836,7 +836,7 @@ class Abstract {
 							cls.fields.push({
 								name: 'get_' + f.name,
 								pos: pos,
-							meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
+								meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
 								access: [APrivate],
 								kind: FFun({
 									args: [],
@@ -851,7 +851,7 @@ class Abstract {
 							if (writable) cls.fields.push({
 								name: 'set_' + f.name,
 								pos: pos,
-							meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
+								meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
 								access: [APrivate],
 								kind: FFun({
 									args: [{name: 'v', type: macro :Dynamic}],
@@ -889,7 +889,7 @@ class Abstract {
 							cls.fields.push({
 								name: 'get_' + f.name,
 								pos: pos,
-							meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
+								meta: [for (entry in f.meta.get()) if (entry.name == ':deprecated') entry],
 								access: [APrivate],
 								kind: FFun({
 									args: [],
